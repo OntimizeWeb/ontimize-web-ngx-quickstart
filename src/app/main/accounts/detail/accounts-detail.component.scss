@@ -2,66 +2,105 @@
   display: block;
   height: 100%;
 
-  .max-height {
-    max-height: 100%;
-  }
-
   .o-form-container-content,
   form {
     height: 100%;
   }
 
-  .o-row .o-container-scroll {
-    padding-bottom: 5px;
+  // Two-column dashboard that adapts to the available width (one column on narrow screens)
+  .account-dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-auto-rows: minmax(340px, auto);
+    gap: 24px;
+    padding: 8px 8px 24px;
+    box-sizing: border-box;
+
+    @media (max-width: 1279px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
-  .balance-chart-container,
-  .movement-chart-container {
-    margin: 10px 30px 20px 0;
-  }
+  .account-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 8%);
+    transition: box-shadow 200ms ease;
 
-  .account-info-container,
-  .movement-list-container {
-    margin: 10px 30px 20px 30px;
+    &:hover {
+      box-shadow: 0 4px 20px rgb(0 0 0 / 12%);
+    }
 
-  }
+    > .o-container {
+      min-height: 0;
 
-  .account-info-container,
-  .balance-chart-container,
-  .movement-chart-container,
-  .movement-list-container {
-    height: 95%;
-    border-radius: 5px;
-    border-style: hidden;
-    padding-top: 24px;
-    box-shadow: 0 3px 6px #00000029;
+      > .o-container-title {
+        border-bottom: 0;
+        margin: 8px 12px 0;
 
-    .o-container-title {
-      border-width: 2px;
+        span {
+          font-weight: 600;
+          font-size: 16px;
+        }
+      }
 
-      span {
-        font-weight: bold;
-        font-size: 16px;
+      // The container title already takes its own height: let the content take the rest instead of 100%,
+      // so the card does not show its own scrollbar
+      > .o-container-scroll {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 0;
+
+        &.o-container-gap {
+          padding: 8px 24px 20px;
+        }
+
+        > div {
+          flex: 1 1 auto;
+          min-height: 0;
+        }
       }
     }
   }
 
-  .last-movement-div {
-    margin-top: auto;
-    margin-bottom: auto;
-    margin-left: 10px;
-    white-space: nowrap;
+  // ngx-charts measures its parent: give it a box that fills the card without affecting the card size
+  .account-chart {
+    display: block;
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 200px;
 
-    .last-movement {
-      font-size: 190%;
+    > div {
+      position: absolute;
+      inset: 0;
     }
   }
 
+  // Account information
+  .account-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    height: 100%;
+  }
+
+  .account-summary,
+  .customers {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
   .account-form-label {
-    font-size: 80%;
+    font-size: 12px;
+    letter-spacing: .02em;
 
     &.balance {
-      font-size: 150%;
+      font-size: 16px;
     }
   }
 
@@ -70,110 +109,188 @@
     text-align: left;
 
     &.balance {
-      font-size: 190%;
-
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.2;
     }
-
   }
 
-  .avg-balance {
-    font-size: 100%;
+  .balance-border {
+    width: 48px;
+    height: 4px;
+    border-radius: 2px;
+    margin: 8px 0 24px;
   }
 
-  .data-container {
-    height: 75%;
-    margin-bottom: auto;
-    margin-top: auto;
+  .account-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
 
-    .balance-border {
-      border-style: solid;
-      border-width: 6px;
-      border-bottom: 0;
-      border-left: 0;
-      border-right: 0;
-      width: 48px;
-      margin-bottom: 25px;
+    .account-form-value {
+      font-size: 15px;
     }
   }
 
   .customers {
+    .customers-list-title {
+      margin-bottom: 8px;
+    }
+
     .customers-border {
       border-style: solid;
       border-width: 0 0 0 3px;
-      height: 90%;
-      margin-left: 10px;
+      border-radius: 2px;
+      padding-left: 8px;
+    }
 
-      .mdc-list-item__content {
-        padding-left: 3px;
+    .mat-mdc-list {
+      padding: 0;
+
+      .mat-mdc-list-item {
+        height: 32px;
+        padding: 0;
       }
     }
 
-    .customers-list-title {
-      font-size: 80%;
-      font-weight: normal;
-    }
-
-    .mat-mdc-list .mat-mdc-list-item {
-      height: 32px;
+    .customer {
+      gap: 8px;
 
       .mat-icon {
-        vertical-align: middle;
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
       }
     }
   }
 
-  .o-form-layout-manager {
-    max-height: 400px;
+  // Balance evolution: last movement on the left, chart on the right
+  .balance-content {
+    display: flex;
+    align-items: stretch;
+    gap: 24px;
+    height: 100%;
+  }
 
-    img {
-      border-radius: 3px;
-      padding: 6px;
-      background-color: #F2F2F299;
-      font-size: 0;
+  .balance-header {
+    flex: 0 0 auto;
+    justify-content: center;
+    gap: 4px;
+
+    .last-movement {
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+  }
+
+  .balance-chart {
+    min-width: 0;
+  }
+
+  // Movements
+  .movements-card {
+    height: 440px;
+
+    .o-form-layout-manager {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 20px;
-      height: 20px;
-
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      height: auto;
     }
 
     .movement-list.o-list {
-      .movement-list-item.mat-mdc-list-item {
-        border-style: solid;
-        border-width: 0 0 0 5px;
-        border-radius: 3px;
-        border-bottom-width: 1px;
-        margin: 8px;
-        width: auto;
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+
+      .mat-mdc-list {
         padding: 0;
-        height: 72px;
+      }
 
-        .mdc-list-item__content {
-          padding: 0 13px 0 19px;
+      .movement-list-item.mat-mdc-list-item {
+        height: 64px;
+        margin: 0 0 8px;
+        padding: 0;
+        border-style: solid;
+        border-width: 0 0 0 4px;
+        border-radius: 8px;
+        transition: background-color 150ms ease;
+        cursor: pointer;
+      }
 
-          .concept {
-            font-size: 18px;
-            font-weight: bold;
-          }
+      .movement {
+        gap: 16px;
+        width: 100%;
+        padding: 0 16px;
+        box-sizing: border-box;
+      }
 
-          .date {
-            opacity: .5;
-          }
+      .movement-icon img {
+        display: block;
+        width: 20px;
+        height: 20px;
+        padding: 8px;
+        border-radius: 50%;
+      }
 
-          .concept-date {
-            width: 100%;
-            padding-left: 28px;
-          }
+      .concept-date {
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 2px;
 
-          .amount {
-            font-size: 24px;
-            white-space: nowrap;
-          }
+        .concept {
+          font-size: 15px;
+          font-weight: 600;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .date {
+          font-size: 12px;
+          opacity: .6;
+        }
+      }
+
+      .amount {
+        font-size: 18px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  // Movement types
+  .movement-types-card {
+    height: 440px;
+  }
+
+  .movement-types {
+    display: flex;
+    gap: 24px;
+    height: 100%;
+
+    .movements-chart {
+      flex: 1 1 65%;
+    }
+
+    .last-movement-info {
+      flex: 0 1 35%;
+      justify-content: center;
+      gap: 4px;
+
+      .account-form-value {
+        font-size: 15px;
+        margin-bottom: 12px;
+
+        &.movement-type {
+          font-weight: 600;
         }
       }
     }
   }
-
-
 }

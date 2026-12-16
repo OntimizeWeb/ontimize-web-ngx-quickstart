@@ -12,97 +12,108 @@
         </button>
       </div>
 
-      <div class="o-flex-column o-layout-align-start-stretch max-height">
+      <div class="account-dashboard">
 
-        <div class="o-flex-row">
-          <o-row title="ACCOUNT_INFO" class="account-info-container mat-elevation-z1" style="flex:0 0 40%" layout-align="space-around start">
-            <div class="o-flex-column data-container" layout-padding style="flex:0 0 50%">
+        <!-- Account information -->
+        <o-column title="ACCOUNT_INFO" class="account-card account-info-card">
+          <div class="account-info">
+            <div class="account-summary o-flex-column">
               <span class="account-form-label balance">{{ 'BALANCE' | oTranslate }}</span>
-              <span class="account-form-value balance" [class.red-numbers]="oForm.getDataValue('BALANCE').value < 0">{{
-                oForm.getDataValue('BALANCE').value | oReal: { grouping: true, minDecimalDigits: 2, maxDecimalDigits: 2 } }}
-                €</span>
+              <span class="account-form-value balance" [class.red-numbers]="oForm.getDataValue('BALANCE').value < 0">
+                {{ oForm.getDataValue('BALANCE').value | oReal: realFormat }} €
+              </span>
               <div class="balance-border"></div>
-              <span class="account-form-label avg-balance">{{ 'AVG_BALANCE' | oTranslate }}</span>
-              <span class="account-form-value avg-balance">{{ avgBalance | oReal: { grouping: true, minDecimalDigits: 2, maxDecimalDigits: 2 } }}
-                €</span>
-              <span class="account-form-label">{{ 'STARTDATE' | oTranslate }}</span>
-              <span class="account-form-value">{{ oForm.getDataValue('STARTDATE').value | date:'d MMM, y' }}</span>
+              <div class="account-details">
+                <div class="o-flex-column">
+                  <span class="account-form-label">{{ 'AVG_BALANCE' | oTranslate }}</span>
+                  <span class="account-form-value">{{ avgBalance | oReal: realFormat }} €</span>
+                </div>
+                <div class="o-flex-column">
+                  <span class="account-form-label">{{ 'STARTDATE' | oTranslate }}</span>
+                  <span class="account-form-value">{{ oForm.getDataValue('STARTDATE').value | date:'d MMM, y' }}</span>
+                </div>
+              </div>
             </div>
 
-            <div class="o-flex-column data-container customers" layout-padding style="flex:0 0 40%">
-              <span class="account-form-label customers-list-title">{{ 'Account owners' | oTranslate }}</span>
+            <div class="customers o-flex-column">
+              <span class="account-form-label customers-list-title">{{ 'ACCOUNT_OWNERS' | oTranslate }}</span>
               <o-list #customerList service="customers" entity="customerAccount" keys="CUSTOMERACCOUNTID" parent-keys="ACCOUNTID"
                 columns="CUSTOMERID;ACCOUNTID;NAME;SURNAME;ISOWNER" query-on-init="no" query-on-bind="yes" controls="no">
                 <div class="customers-border">
-                  <mat-list-item *ngFor="let customer of customerList.dataArray">
-                    <mat-icon *ngIf="customer.ISOWNER" color="accent">person</mat-icon>
-                    <mat-icon *ngIf="!customer.ISOWNER">person</mat-icon>
-                    <span>{{ customer.NAME }} {{ customer.SURNAME }}</span>
-                  </mat-list-item>
+                  @for (customer of customerList.dataArray; track customer.CUSTOMERACCOUNTID) {
+                    <mat-list-item>
+                      <div class="customer o-flex-row o-layout-align-start-center">
+                        <mat-icon [class.owner]="customer.ISOWNER">person</mat-icon>
+                        <span>{{ customer.NAME }} {{ customer.SURNAME }}</span>
+                      </div>
+                    </mat-list-item>
+                  }
                 </div>
               </o-list>
             </div>
-          </o-row>
-          <o-row title="BALANCE" class="balance-chart-container mat-elevation-z1" style="flex:0 0 60%">
-            <div class="last-movement-div o-flex-column" style="flex:0 0 20%">
-              <span class="last-movement">{{last_mov | oReal: { grouping: true, minDecimalDigits: 2, maxDecimalDigits: 2 }
-                }} €</span>
-              <span>{{ 'LAST_MOVEMENT' | oTranslate}}</span>
-            </div>
-            <o-chart type="discreteBar" parent-keys="ACCOUNTID" x-axis="DATE_" y-axis="BALANCE;MOVEMENT" x-data-type="time" query-on-init="no"
-              chart-height="250"  [chart-parameters]="balanceChartParams" class="balance-chart o-flex" style="flex:0 0 80%"></o-chart>
-          </o-row>
-        </div>
+          </div>
+        </o-column>
 
-        <div class="o-flex-row">
-          <o-column title="MOVEMENTS" class="movement-list-container mat-elevation-z1" style="flex:0 0 40%">
-            <o-form-layout-manager mode="dialog" attr="flmMovements" title="MOVEMENT" label-columns="CONCEPT" dialog-min-width="50%"
-              dialog-max-width="90%" dialog-height="50%" dialog-class="account-transaction-dialog" class="o-flex-fill">
-              <o-list #list attr="movementsList" service="movements" entity="movement" keys="MOVEMENTID" parent-keys="ACCOUNTID"
-                columns="ACCOUNTID;MOVEMENTID;DATE_;CONCEPT;MOVEMENT;MOVEMENTTYPEID" query-on-init="no" pageable="yes" controls="no"
-                class="movement-list">
-                <mat-list-item *ngFor="let row of list.dataArray" [o-list-item]="row" class="o-flex-row o-layout-align-start-center"
-                  [class.movement-list-item-transfer]="row.MOVEMENTTYPEID===1" [class.movement-list-item-cash]="row.MOVEMENTTYPEID===2"
-                  [class.movement-list-item-salary]="row.MOVEMENTTYPEID===3" [class.movement-list-item-debit]="row.MOVEMENTTYPEID===4"
-                  class="movement-list-item">
-                  <div class="o-flex-row o-layout-align-start-center">
-                    <div mat-list-icon>
-                      <img *ngIf="row.MOVEMENTTYPEID === 1" src="./assets/images/movementTypes/transfer.svg" alt="{{ 'Transfer' | oTranslate }}" />
-                      <img *ngIf="row.MOVEMENTTYPEID === 2" src="./assets/images/movementTypes/cash.svg" alt="{{ 'Automatic Cash' | oTranslate }}" />
-                      <img *ngIf="row.MOVEMENTTYPEID === 3" src="./assets/images/movementTypes/salary.svg" alt="{{ 'Salary' | oTranslate }}" />
-                      <img *ngIf="row.MOVEMENTTYPEID === 4" src="./assets/images/movementTypes/directDebit.svg"
-                        alt="{{ 'Direct debit' | oTranslate }}" />
-                      <img *ngIf="row.MOVEMENTTYPEID === 5" src="./assets/images/movementTypes/bankfee.svg" alt="{{ 'Banking fees' | oTranslate }}" />
+        <!-- Balance evolution -->
+        <o-column title="ACCOUNT_BALANCE_CHART" class="account-card balance-card">
+          <div class="balance-content">
+            <div class="balance-header o-flex-column">
+              <span class="last-movement">{{ last_mov | oReal: realFormat }} €</span>
+              <span class="account-form-label">{{ 'LAST_MOVEMENT' | oTranslate }}</span>
+              <span class="account-form-label">{{ mov_date | date:'d MMM y' }}</span>
+            </div>
+            <o-chart type="line" x-axis="DATE_" y-axis="BALANCE" query-on-init="no" query-on-bind="no" [data]="balanceData"
+              [color]="balanceScheme" [auto-scale]="true" [show-x-axis-label]="false" [show-y-axis-label]="false"
+              [x-formatting]="formatChartDate" [y-formatting]="formatChartAmount" class="account-chart balance-chart"></o-chart>
+          </div>
+        </o-column>
+
+        <!-- Movements -->
+        <o-column title="MOVEMENTS" class="account-card movements-card">
+          <o-form-layout-manager mode="dialog" attr="flmMovements" title="MOVEMENT" label-columns="CONCEPT" dialog-min-width="50%"
+            dialog-max-width="90%" dialog-height="50%" dialog-class="account-transaction-dialog">
+            <o-list #list attr="movementsList" service="movements" entity="movement" keys="MOVEMENTID" parent-keys="ACCOUNTID"
+              columns="ACCOUNTID;MOVEMENTID;DATE_;CONCEPT;MOVEMENT;MOVEMENTTYPEID" query-on-init="no" pageable="yes" controls="no"
+              class="movement-list">
+              @for (row of list.dataArray; track row.MOVEMENTID) {
+                <mat-list-item [o-list-item]="row" class="movement-list-item" [class.movement-list-item-transfer]="row.MOVEMENTTYPEID===1"
+                  [class.movement-list-item-cash]="row.MOVEMENTTYPEID===2" [class.movement-list-item-salary]="row.MOVEMENTTYPEID===3"
+                  [class.movement-list-item-debit]="row.MOVEMENTTYPEID===4">
+                  <div class="movement o-flex-row o-layout-align-start-center">
+                    <div class="movement-icon">
+                      @switch (row.MOVEMENTTYPEID) {
+                        @case (1) { <img src="./assets/images/movementTypes/transfer.svg" alt="{{ 'Transfer' | oTranslate }}" /> }
+                        @case (2) { <img src="./assets/images/movementTypes/cash.svg" alt="{{ 'Automatic Cash' | oTranslate }}" /> }
+                        @case (3) { <img src="./assets/images/movementTypes/salary.svg" alt="{{ 'Salary' | oTranslate }}" /> }
+                        @case (4) { <img src="./assets/images/movementTypes/directDebit.svg" alt="{{ 'Direct debit' | oTranslate }}" /> }
+                        @case (5) { <img src="./assets/images/movementTypes/bankfee.svg" alt="{{ 'Banking fees' | oTranslate }}" /> }
+                      }
                     </div>
-                    <div class="concept-date o-flex-column" style="gap:8px">
+                    <div class="concept-date o-flex-column">
                       <span class="concept">{{ row.CONCEPT }}</span>
                       <span class="date">{{ row.DATE_ | date: 'h:mm a, d MMM y' }}</span>
                     </div>
-                    <span class="amount">{{ row.MOVEMENT | oReal: { grouping: true, minDecimalDigits: 2, maxDecimalDigits: 2 } }} €</span>
+                    <span class="amount" [class.red-numbers]="row.MOVEMENT < 0">{{ row.MOVEMENT | oReal: realFormat }} €</span>
                   </div>
                 </mat-list-item>
-              </o-list>
+              }
+            </o-list>
+          </o-form-layout-manager>
+        </o-column>
 
-            </o-form-layout-manager>
-          </o-column>
-          <o-row title="MOVEMENTTYPES" class="movement-chart-container mat-elevation-z1 o-layout-align-center-center" style="flex:0 0 60%">
+        <!-- Movement types -->
+        <o-column title="MOVEMENTTYPES" class="account-card movement-types-card">
+          <div class="movement-types">
             <o-chart type="pie" service="movements" entity="movement" parent-keys="ACCOUNTID" x-axis="MOVEMENTTYPES" y-axis="MOVEMENT"
-              query-on-init="no" [color]="scheme" [chart-parameters]="movementTypesChartParams" class="movements-chart" style="flex:0 0 65%"></o-chart>
-            <div class="o-flex-column o-layout-align-center-start" style="flex:0 0 35%;gap:5px">
-              <span class="last-movement">{{ 'LAST_MOVEMENT' | oTranslate}} {{ mov_date | date: ' d MMM y, h:mm a' }}</span>
-              <div>
-                <strong>
-                  <span>{{'MOVEMENT_TYPE' | oTranslate}}: </span>
-                  <span class="last-movement" *ngIf="mov_type === 1">{{ 'Transfer' | oTranslate}}</span>
-                  <span class="last-movement" *ngIf="mov_type === 2">{{ 'Automatic Cash' | oTranslate}}</span>
-                  <span class="last-movement" *ngIf="mov_type === 3">{{ 'Salary' | oTranslate}}</span>
-                  <span class="last-movement" *ngIf="mov_type === 4">{{ 'Direct debit' | oTranslate}}</span>
-                  <span class="last-movement" *ngIf="mov_type === 5">{{ 'Banking fees' | oTranslate}}</span>
-                </strong>
-              </div>
+              query-on-init="no" [color]="scheme" [chart-parameters]="movementTypesChartParams" class="account-chart movements-chart"></o-chart>
+            <div class="last-movement-info o-flex-column">
+              <span class="account-form-label">{{ 'LAST_MOVEMENT' | oTranslate }}</span>
+              <span class="account-form-value">{{ mov_date | date: 'd MMM y, h:mm a' }}</span>
+              <span class="account-form-label">{{ 'MOVEMENT_TYPE' | oTranslate }}</span>
+              <span class="account-form-value movement-type">{{ movementTypeLabel | oTranslate }}</span>
             </div>
-          </o-row>
-        </div>
+          </div>
+        </o-column>
 
       </div>
     </o-form>
