@@ -13,7 +13,7 @@
         <div class="o-flex-row" style="gap:32px">
           <o-combo #branch attr="OFFICE" read-only="no" service="branches" entity="branch" columns="OFFICEID;NAME" value-column="OFFICEID"
             keys="OFFICEID" visible-columns="NAME" style="flex:0 0 calc(25% - 32px)"></o-combo>
-          <div class="o-flex-fill o-flex-fill filter_btn o-layout-align-flex-end-flex-end">
+          <div class="o-flex o-flex-row o-layout-align-start-center filter_btn">
 
             <o-button attr="clear" [oFilterBuilderClear]="filterBuilder" type="STROKED" label="Clear" layout-padding>
             </o-button>
